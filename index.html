@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Céu — clima em tempo real</title>
+
+  <!-- Fontes: Space Grotesk (títulos) + Space Mono (leituras de dados) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+
+<body data-sky="clear-day" class="loading">
+  <div class="atmos" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="stars"></div>
+    <div class="rain"></div>
+  </div>
+
+  <main class="wrap">
+    <!-- Busca com autocomplete -->
+    <form class="search" id="form" role="search">
+      <div class="field">
+        <input id="q" type="text" placeholder="Buscar cidade…" autocomplete="off"
+               role="combobox" aria-autocomplete="list" aria-expanded="false"
+               aria-controls="suggest" aria-label="Buscar cidade" />
+        <!-- lista de sugestões preenchida via JS -->
+        <ul class="suggest" id="suggest" role="listbox" aria-label="Sugestões de cidade"></ul>
+      </div>
+      <button type="button" id="geo" title="Usar minha localização" aria-label="Usar minha localização">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+        </svg>
+      </button>
+      <button type="submit" title="Buscar" aria-label="Buscar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+      </button>
+    </form>
+
+    <div class="msg" id="msg" role="alert"></div>
+
+    <section class="main" id="main">
+      <p class="status" id="status" aria-live="polite">Carregando…</p>
+
+      <div class="place">
+        <h1 id="city">—</h1>
+        <span class="country" id="country"></span>
+      </div>
+
+      <div class="hero">
+        <div class="icon" id="icon"></div>
+        <div class="temp" id="temp">—<sup>°</sup></div>
+        <div class="cond">
+          <span class="desc" id="desc">—</span>
+          <span class="feels" id="feels"></span>
+        </div>
+      </div>
+
+      <div class="readouts">
+        <div class="cell"><span class="k">Vento</span><span class="v" id="wind">—</span></div>
+        <div class="cell"><span class="k">Umidade</span><span class="v" id="hum">—</span></div>
+        <div class="cell"><span class="k">Índice UV</span><span class="v" id="uv">—</span></div>
+        <div class="cell"><span class="k">Chuva</span><span class="v" id="prec">—</span></div>
+      </div>
+
+      <!-- Nascer e pôr do sol -->
+      <div class="sun-times">
+        <div class="cell">
+          <span class="k">Nascer do sol</span>
+          <span class="v">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16"/><path d="M8 18a4 4 0 0 1 8 0"/><path d="M12 4v5M9 7l3-3 3 3"/></svg>
+            <span id="sunrise">—</span>
+          </span>
+        </div>
+        <div class="cell">
+          <span class="k">Pôr do sol</span>
+          <span class="v">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16"/><path d="M8 18a4 4 0 0 1 8 0"/><path d="M12 9V4M9 6l3 3 3-3"/></svg>
+            <span id="sunset">—</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Qualidade do ar (fonte de dados separada) -->
+      <div class="aqi" id="aqi">
+        <span class="dot" id="aqiDot"></span>
+        <span class="aqi-k">Qualidade do ar</span>
+        <span class="aqi-v"><span id="aqiVal">—</span> · <span id="aqiLabel">—</span></span>
+      </div>
+
+      <div class="forecast">
+        <h2>Próximos dias</h2>
+        <div class="days" id="days"></div>
+      </div>
+    </section>
+
+    <footer>Dados por <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></footer>
+  </main>
+</body>
+</html>

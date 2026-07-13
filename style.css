@@ -1,0 +1,250 @@
+/* ============================================================
+   VARIÁVEIS BASE
+   Cada "céu" (data-sky no <body>) redefine estas cores.
+   ============================================================ */
+:root {
+  --text: #0e1726;
+  --text-dim: rgba(14, 23, 38, 0.62);
+  --surface: rgba(255, 255, 255, 0.30);
+  --border: rgba(255, 255, 255, 0.55);
+  --sky-top: #3b82c4;
+  --sky-mid: #79b8e0;
+  --sky-bottom: #f6d98a;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Cada tema define paleta do céu + cor de texto legível sobre ele */
+body[data-sky="clear-day"]   { --sky-top:#3b82c4; --sky-mid:#79b8e0; --sky-bottom:#f6d98a; --text:#0e1726; --text-dim:rgba(14,23,38,.6);   --surface:rgba(255,255,255,.32); --border:rgba(255,255,255,.55); }
+body[data-sky="clear-night"] { --sky-top:#070b1a; --sky-mid:#101a3a; --sky-bottom:#24325c; --text:#eaf0ff; --text-dim:rgba(234,240,255,.6); --surface:rgba(255,255,255,.08); --border:rgba(255,255,255,.16); }
+body[data-sky="cloudy-day"]  { --sky-top:#6e8394; --sky-mid:#97a9b6; --sky-bottom:#c2ced6; --text:#10151f; --text-dim:rgba(16,21,31,.6);   --surface:rgba(255,255,255,.30); --border:rgba(255,255,255,.5); }
+body[data-sky="cloudy-night"]{ --sky-top:#14202b; --sky-mid:#26333f; --sky-bottom:#3a4854; --text:#eaf0ff; --text-dim:rgba(234,240,255,.6); --surface:rgba(255,255,255,.09); --border:rgba(255,255,255,.16); }
+body[data-sky="rain"]        { --sky-top:#33414f; --sky-mid:#47586a; --sky-bottom:#63788b; --text:#edf2f7; --text-dim:rgba(237,242,247,.62);--surface:rgba(255,255,255,.10); --border:rgba(255,255,255,.2); }
+body[data-sky="snow"]        { --sky-top:#8fa3b8; --sky-mid:#b8c6d6; --sky-bottom:#e6eef5; --text:#10151f; --text-dim:rgba(16,21,31,.6);   --surface:rgba(255,255,255,.46); --border:rgba(255,255,255,.7); }
+body[data-sky="fog"]         { --sky-top:#8a9299; --sky-mid:#a9b0b6; --sky-bottom:#cbd0d4; --text:#1a1f24; --text-dim:rgba(26,31,36,.6);   --surface:rgba(255,255,255,.42); --border:rgba(255,255,255,.6); }
+body[data-sky="thunder"]     { --sky-top:#1e1b2e; --sky-mid:#322c4a; --sky-bottom:#4a4066; --text:#edeafb; --text-dim:rgba(237,234,251,.62);--surface:rgba(255,255,255,.10); --border:rgba(255,255,255,.2); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  color: var(--text);
+  background: linear-gradient(160deg, var(--sky-top) 0%, var(--sky-mid) 50%, var(--sky-bottom) 100%);
+  transition: color .8s var(--ease);
+  overflow-x: hidden;
+  position: relative;
+}
+/* Camada do gradiente que faz transição suave ao trocar de céu */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -3;
+  background: linear-gradient(160deg, var(--sky-top) 0%, var(--sky-mid) 50%, var(--sky-bottom) 100%);
+  transition: background .8s var(--ease);
+}
+
+/* ============================================================
+   ATMOSFERA — o elemento "assinatura" do app
+   Sol, estrelas e chuva ligam/desligam conforme o céu.
+   ============================================================ */
+.atmos { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+
+/* Brilho do sol (céu limpo de dia) */
+.sun {
+  position: absolute; top: -10%; right: -5%;
+  width: 55vmax; height: 55vmax; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,240,190,.9) 0%, rgba(255,220,140,.35) 35%, transparent 70%);
+  opacity: 0; transition: opacity 1s var(--ease);
+  animation: drift 14s ease-in-out infinite alternate;
+}
+/* Estrelas (noite) — pontinhos via gradientes radiais */
+.stars {
+  position: absolute; inset: 0; opacity: 0; transition: opacity 1s var(--ease);
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 70% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 40% 60%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 85% 55%, #fff, transparent),
+    radial-gradient(1px 1px at 55% 80%, #fff, transparent),
+    radial-gradient(1px 1px at 10% 75%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 90% 85%, #fff, transparent);
+  animation: twinkle 5s ease-in-out infinite alternate;
+}
+/* Chuva — faixas diagonais que descem */
+.rain {
+  position: absolute; inset: -20% 0; opacity: 0; transition: opacity 1s var(--ease);
+  background-image: repeating-linear-gradient(
+    102deg, transparent 0 22px,
+    rgba(255,255,255,.18) 22px 23px, transparent 23px 44px);
+  background-size: 100% 44px;
+  animation: pour .5s linear infinite;
+}
+
+body[data-sky="clear-day"]    .sun   { opacity: 1; }
+body[data-sky="clear-night"]  .stars { opacity: 1; }
+body[data-sky="cloudy-night"] .stars { opacity: .4; }
+body[data-sky="rain"]    .rain { opacity: 1; }
+body[data-sky="thunder"] .rain { opacity: 1; }
+
+@keyframes drift   { from { transform: translate(0,0) scale(1); } to { transform: translate(-4%,3%) scale(1.06); } }
+@keyframes twinkle { from { opacity: .5; } to { opacity: 1; } }
+@keyframes pour    { from { background-position: 0 0; } to { background-position: 0 44px; } }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.wrap {
+  max-width: 560px; margin: 0 auto;
+  padding: clamp(20px, 5vw, 44px) 22px 60px;
+  display: flex; flex-direction: column; gap: 26px;
+  min-height: 100vh;
+}
+
+/* --- Busca --- */
+.search { display: flex; gap: 10px; }
+.search input {
+  flex: 1; font-family: inherit; font-size: 1rem; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 13px 16px; backdrop-filter: blur(12px);
+  transition: border-color .3s;
+}
+.search input::placeholder { color: var(--text-dim); }
+.search input:focus { outline: none; border-color: var(--text); }
+.search button {
+  display: grid; place-items: center; width: 48px; flex: 0 0 48px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; color: var(--text); cursor: pointer;
+  backdrop-filter: blur(12px); transition: transform .2s, background .3s;
+}
+.search button:hover { transform: scale(1.05); }
+.search button:active { transform: scale(0.95); }
+.search button svg { width: 22px; height: 22px; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* --- Bloco principal --- */
+.status { font-family: "Space Mono", monospace; font-size: .8rem; letter-spacing: .05em;
+          text-transform: uppercase; color: var(--text-dim); min-height: 1em; }
+.place  { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.place h1 { font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 500; letter-spacing: -.01em; }
+.place .country { font-family: "Space Mono", monospace; font-size: .85rem; color: var(--text-dim); }
+
+.hero { display: flex; align-items: center; gap: clamp(12px, 4vw, 28px); }
+.hero .icon { width: clamp(64px, 20vw, 96px); height: clamp(64px, 20vw, 96px); flex: 0 0 auto; }
+.hero .icon svg { width: 100%; height: 100%; }
+.temp { font-size: clamp(4.5rem, 22vw, 7rem); font-weight: 500; line-height: .9; letter-spacing: -.03em; }
+.temp sup { font-size: .3em; font-weight: 400; vertical-align: super; }
+.cond { display: flex; flex-direction: column; gap: 4px; }
+.cond .desc { font-size: 1.05rem; }
+.cond .feels { font-family: "Space Mono", monospace; font-size: .82rem; color: var(--text-dim); }
+
+/* --- Leituras (estilo instrumento) --- */
+.readouts {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+}
+.cell {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 12px; display: flex; flex-direction: column; gap: 6px;
+  backdrop-filter: blur(12px);
+}
+.cell .k { font-family: "Space Mono", monospace; font-size: .62rem; letter-spacing: .08em;
+           text-transform: uppercase; color: var(--text-dim); }
+.cell .v { font-family: "Space Mono", monospace; font-size: 1.15rem; font-weight: 700; }
+/* --- Responsivo (celular) --- */
+@media (max-width: 480px) {
+  .wrap { padding: 18px 14px 44px; gap: 20px; }
+  .readouts { grid-template-columns: repeat(2, 1fr); }
+  .days { gap: 6px; }
+  .day { padding: 12px 4px; gap: 6px; }
+  .day .mini { width: 26px; height: 26px; }
+  .day .dow, .day .lo { font-size: .68rem; }
+  .day .hi { font-size: .82rem; }
+  .aqi { padding: 13px 14px; gap: 10px; }
+  .forecast h2::before, .forecast h2::after { max-width: 32px; }
+}
+
+/* --- Previsão --- */
+.forecast { margin-top: 28px; }
+.forecast h2 {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  font-family: "Space Mono", monospace; font-size: .8rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--text); margin-bottom: 18px;
+}
+/* hairlines dos dois lados do título */
+.forecast h2::before, .forecast h2::after {
+  content: ""; height: 1px; flex: 1; max-width: 64px; background: var(--border);
+}
+.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.day {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 6px; text-align: center; display: flex; flex-direction: column;
+  align-items: center; gap: 8px; backdrop-filter: blur(12px);
+}
+.day .dow  { font-family: "Space Mono", monospace; font-size: .7rem; text-transform: uppercase; color: var(--text-dim); }
+.day .mini { width: 30px; height: 30px; }
+.day .mini svg { width: 100%; height: 100%; }
+.day .hi   { font-family: "Space Mono", monospace; font-size: .9rem; font-weight: 700; }
+.day .lo   { font-family: "Space Mono", monospace; font-size: .75rem; color: var(--text-dim); }
+
+/* --- Estados --- */
+.msg { background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+       padding: 16px 18px; font-size: .95rem; backdrop-filter: blur(12px); display: none; }
+.msg.show { display: block; }
+body.loading .main { opacity: .35; transition: opacity .3s; }
+.main { transition: opacity .5s; }
+
+footer { margin-top: auto; font-family: "Space Mono", monospace; font-size: .68rem;
+         color: var(--text-dim); text-align: center; }
+footer a { color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, .sun, .stars, .rain { animation: none !important; transition-duration: .01ms !important; }
+}
+
+/* ============================================================
+   ADICIONAIS — autocomplete, sol e qualidade do ar
+   ============================================================ */
+
+/* Wrapper do input para posicionar a lista de sugestões */
+.field { position: relative; flex: 1; }
+.field input { width: 100%; }
+
+/* Lista de sugestões (autocomplete) */
+.suggest {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 20;
+  list-style: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; backdrop-filter: blur(18px); overflow: hidden;
+  display: none; box-shadow: 0 14px 34px rgba(0,0,0,.18);
+}
+.suggest.show { display: block; }
+.suggest li {
+  padding: 11px 16px; cursor: pointer; display: flex; align-items: baseline; gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.suggest li:last-child { border-bottom: none; }
+.suggest li.active, .suggest li:hover { background: rgba(255,255,255,.22); }
+.suggest .s-name { font-size: .95rem; }
+.suggest .s-sub  { font-family: "Space Mono", monospace; font-size: .72rem; color: var(--text-dim); }
+
+/* Nascer / pôr do sol */
+.sun-times {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+}
+.sun-times .v { display: flex; align-items: center; gap: 8px; }
+.sun-times .v svg { width: 18px; height: 18px; }
+
+/* Qualidade do ar */
+.aqi {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(12px);
+}
+.aqi .dot {
+  width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto;
+  background: var(--text-dim); box-shadow: 0 0 0 4px rgba(255,255,255,.12);
+  transition: background .4s;
+}
+.aqi .aqi-k { font-family: "Space Mono", monospace; font-size: .62rem; letter-spacing: .08em;
+              text-transform: uppercase; color: var(--text-dim); }
+.aqi .aqi-v { margin-left: auto; font-family: "Space Mono", monospace; font-weight: 700; font-size: .92rem; }
+
+/* Respiro vertical entre as fileiras de cards (mesma medida do gap horizontal) */
+.sun-times, .aqi { margin-top: 8px; }
