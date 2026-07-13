@@ -86,4 +86,5 @@ Dados meteorológicos fornecidos pela [Open-Meteo](https://open-meteo.com).
 
 **Paulo** — desenvolvedor front-end
 
-_Sinta-se à vontade para adicionar aqui seus links do GitHub, LinkedIn e portfólio._
+LinkedIn: https://www.linkedin.com/in/paulo-jorge-295031163/
+Portfólio: https://thepaulojorge.github.io/portfoliopaulojorge/
